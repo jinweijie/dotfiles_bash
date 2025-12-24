@@ -64,6 +64,15 @@ install_packages() {
     git clone --depth 1 https://github.com/junegunn/fzf.git ~/.fzf
     ~/.fzf/install --all --no-update-rc
   fi
+
+  # Install Starship
+  if ! command -v starship &> /dev/null; then
+    info "Installing Starship..."
+    check_sudo
+    curl -sS https://starship.rs/install.sh | sh -s -- -y
+  else
+    info "Starship already installed."
+  fi
   
   info "Installation complete!"
   warn "Note: You may need to configure fonts for your terminal."
@@ -155,6 +164,30 @@ stow_dotfiles() {
   info "Dotfiles linked successfully!"
 }
 
+# Shell setup function
+setup_shell() {
+  info "Configuring shell to source .my_bashrc..."
+  local target_rc="$HOME/.bashrc"
+  local source_cmd="[ -f ~/.my_bashrc ] && source ~/.my_bashrc"
+  
+  if [ ! -f "$target_rc" ]; then
+    info "$target_rc not found, creating it..."
+    echo "$source_cmd" > "$target_rc"
+    info "Created $target_rc"
+  else
+    if grep -Fq ".my_bashrc" "$target_rc"; then
+      info ".my_bashrc is already sourced in $target_rc"
+    else
+      info "Appending source command to $target_rc..."
+      # Ensure there is a newline before appending
+      # Check if file ends with newline, if not append one
+      [ -n "$(tail -c1 "$target_rc")" ] && echo "" >> "$target_rc"
+      echo "$source_cmd" >> "$target_rc"
+      info "Added source command to $target_rc"
+    fi
+  fi
+}
+
 # Proxy functions
 set_proxy() {
   printf "Enter proxy URL (e.g., http://127.0.0.1:7890): "
@@ -200,6 +233,7 @@ main() {
     echo "  install     - Install required packages (git, stow, fzf, etc.)"
     echo "  stow        - Link dotfiles using stow (checks for existing files)"
     echo "  uninstall   - Remove configuration and packages"
+    echo "  setup_shell - Configure ~/.bashrc to source .my_bashrc"
     echo "  set_proxy   - Set http/https proxy environment variables"
     echo "  unset_proxy - Unset proxy environment variables"
     echo "  all         - Run install, setup, and stow in sequence"
@@ -227,9 +261,13 @@ main() {
     unset_proxy)
       unset_proxy
       ;;
+    setup_shell)
+      setup_shell
+      ;;
     all)
       install_packages
       stow_dotfiles
+      setup_shell
       ;;
     *)
       die "Unknown command: $1. Use: install, stow, uninstall, set_proxy, unset_proxy, or all"
