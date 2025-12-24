@@ -1,0 +1,13 @@
+# aliases file
+[[ -f ~/.config/zsh/.aliases ]] && source ~/.config/zsh/.aliases
+
+# utility functions
+[[ -f ~/.config/zsh/.util_func.zsh ]] && source ~/.config/zsh/.util_func.zsh
+
+# proxy functions
+[[ -f ~/.config/zsh/.proxy.zsh ]] && source ~/.config/zsh/.proxy.zsh
+
+# starship
+if command -v starship &> /dev/null; then
+    eval "$(starship init bash)"
+fi

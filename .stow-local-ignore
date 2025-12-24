@@ -1,0 +1,10 @@
+README.md
+dot_manager.sh
+dot_manager.md
+.git
+.gitignore
+.DS_Store
+LICENSE
+.stow-local-ignore
+.idea
+.vscode
